@@ -206,6 +206,13 @@ export class CPU6502 {
         this.A = res;
         this.updateZN(this.A);
     }
+    anc(addr) {
+        // ANDs a with the value, sets Z and N, then sets C to N
+        const val = this.mem.readb(addr);
+        this.A &= val;
+        this.updateZN(this.A);
+        this.C = this.N;
+    }
     and(addr) {
         // ANDs A with the value, set Z and N
         this.A &= this.mem.readb(addr);
@@ -952,6 +959,8 @@ export class CPU6502 {
         op(0x94, "STY_ZPX", 4, this.modeZPX, this.sty);
         op(0x8C, "STY_ABS", 4, this.modeABS, this.sty);
         // --- Undocumented Opcodes ---
+        op(0x0B, "ANC_IMM", 2, this.modeIMM, this.anc);
+        op(0x2B, "ANC_IMM", 2, this.modeIMM, this.anc);
         // DCP (DCM)
         op(0xC7, "DCP_ZP", 5, this.modeZP, this.dcp);
         op(0xD7, "DCP_ZPX", 6, this.modeZPX, this.dcp);
