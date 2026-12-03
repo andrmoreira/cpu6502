@@ -245,6 +245,12 @@ export class CPU6502 {
         this.updateZN(result);
         this.mem.writeb(addr, result);
     }
+    lax(addr) {
+        // loads A and X with a value
+        this.A = this.mem.readb(addr);
+        this.X = this.A;
+        this.updateZN(this.X);
+    }
     lda(addr) {
         // loads a value in a, sets Z and N
         this.A = this.mem.readb(addr);
@@ -872,6 +878,13 @@ export class CPU6502 {
         op(0x94, "STY_ZPX", 4, this.modeZPX, this.sty);
         op(0x8C, "STY_ABS", 4, this.modeABS, this.sty);
         // --- Undocumented Opcodes ---
+        // LAX
+        op(0xA7, "LAX_ZP", 3, this.modeZP, this.lax);
+        op(0xB7, "LAX_ZPY", 4, this.modeZPY, this.lax);
+        op(0xAF, "LAX_ABS", 4, this.modeABS, this.lax);
+        op(0xBF, "LAX_ABSY", 4, this.modeABSY, this.lax);
+        op(0xA3, "LAX_INDX", 6, this.modeINDX, this.lax);
+        op(0xB3, "LAX_INDY", 5, this.modeINDY, this.lax);
         // NOPs
         op(0x1A, "NOP_IMP", 2, this.modeIMP, this.OP_NOP);
         op(0x3A, "NOP_IMP", 2, this.modeIMP, this.OP_NOP);
