@@ -271,6 +271,11 @@ export class CPU6502 {
         this.updateZN(result);
         this.mem.writeb(addr, result);
     }
+    isc(addr) {
+        // increments a memory location, and subtract it+!C from A, sets Z, N, V, C
+        this.inc(addr);
+        this.sbc(addr);
+    }
     lax(addr) {
         // loads A and X with a value
         this.A = this.mem.readb(addr);
@@ -945,6 +950,14 @@ export class CPU6502 {
         op(0xDB, "DCP_ABSY", 7, this.modeABSY, this.dcp);
         op(0xC3, "DCP_INDX", 8, this.modeINDX, this.dcp);
         op(0xD3, "DCP_INDY", 8, this.modeINDY, this.dcp);
+        // ISC (ISB, INS)
+        op(0xE7, "ISC_ZP", 5, this.modeZP, this.isc);
+        op(0xF7, "ISC_ZPX", 6, this.modeZPX, this.isc);
+        op(0xEF, "ISC_ABS", 6, this.modeABS, this.isc);
+        op(0xFF, "ISC_ABSX", 7, this.modeABSX, this.isc);
+        op(0xFB, "ISC_ABSY", 7, this.modeABSY, this.isc);
+        op(0xE3, "ISC_INDX", 8, this.modeINDX, this.isc);
+        op(0xF3, "ISC_INDY", 8, this.modeINDY, this.isc);
         // LAX
         op(0xA7, "LAX_ZP", 3, this.modeZP, this.lax);
         op(0xB7, "LAX_ZPY", 4, this.modeZPY, this.lax);
