@@ -872,7 +872,34 @@ export class CPU6502 {
         op(0x94, "STY_ZPX", 4, this.modeZPX, this.sty);
         op(0x8C, "STY_ABS", 4, this.modeABS, this.sty);
         // --- Undocumented Opcodes ---
+        // NOPs
+        op(0x1A, "NOP_IMP", 2, this.modeIMP, this.OP_NOP);
+        op(0x3A, "NOP_IMP", 2, this.modeIMP, this.OP_NOP);
+        op(0x5A, "NOP_IMP", 2, this.modeIMP, this.OP_NOP);
+        op(0x7A, "NOP_IMP", 2, this.modeIMP, this.OP_NOP);
+        op(0xDA, "NOP_IMP", 2, this.modeIMP, this.OP_NOP);
+        op(0xFA, "NOP_IMP", 2, this.modeIMP, this.OP_NOP);
+        op(0x80, "NOP_IMM", 2, this.modeIMM, this.OP_NOP);
+        op(0x82, "NOP_IMM", 2, this.modeIMM, this.OP_NOP);
+        op(0x89, "NOP_IMM", 2, this.modeIMM, this.OP_NOP);
+        op(0xC2, "NOP_IMM", 2, this.modeIMM, this.OP_NOP);
+        op(0xE2, "NOP_IMM", 2, this.modeIMM, this.OP_NOP);
         op(0x04, "NOP_ZP", 3, this.modeZP, this.OP_NOP);
+        op(0x44, "NOP_ZP", 3, this.modeZP, this.OP_NOP);
+        op(0x64, "NOP_ZP", 3, this.modeZP, this.OP_NOP);
+        op(0x14, "NOP_ZPX", 4, this.modeZPX, this.OP_NOP);
+        op(0x34, "NOP_ZPX", 4, this.modeZPX, this.OP_NOP);
+        op(0x54, "NOP_ZPX", 4, this.modeZPX, this.OP_NOP);
+        op(0x74, "NOP_ZPX", 4, this.modeZPX, this.OP_NOP);
+        op(0xD4, "NOP_ZPX", 4, this.modeZPX, this.OP_NOP);
+        op(0xF4, "NOP_ZPX", 4, this.modeZPX, this.OP_NOP);
+        op(0x0C, "NOP_ABS", 4, this.modeABS, this.OP_NOP);
+        op(0x1C, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
+        op(0x3C, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
+        op(0x5C, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
+        op(0x7C, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
+        op(0xDC, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
+        op(0xFC, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
         op(0x07, "SLO_ZP", 5, this.modeZP, this.slo);
     }
 
