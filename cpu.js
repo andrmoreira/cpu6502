@@ -227,6 +227,11 @@ export class CPU6502 {
         this.C = (this.Y >= val)?1:0;
         this.updateZN(result);
     }
+    dcp(addr) {
+        // decrement a memory location, and sets C, Z and N to what A - result does
+        this.dec(addr);
+        this.cmp(addr);
+    }
     dec(addr) {
         // decrements a memory location, set Z and N
         const val = this.mem.readb(addr);
@@ -882,6 +887,14 @@ export class CPU6502 {
         op(0x94, "STY_ZPX", 4, this.modeZPX, this.sty);
         op(0x8C, "STY_ABS", 4, this.modeABS, this.sty);
         // --- Undocumented Opcodes ---
+        // DCP (DCM)
+        op(0xC7, "DCP_ZP", 5, this.modeZP, this.dcp);
+        op(0xD7, "DCP_ZPX", 6, this.modeZPX, this.dcp);
+        op(0xCF, "DCP_ABS", 6, this.modeABS, this.dcp);
+        op(0xDF, "DCP_ABSX", 7, this.modeABSX, this.dcp);
+        op(0xDB, "DCP_ABSY", 7, this.modeABSY, this.dcp);
+        op(0xC3, "DCP_INDX", 8, this.modeINDX, this.dcp);
+        op(0xD3, "DCP_INDY", 8, this.modeINDY, this.dcp);
         // LAX
         op(0xA7, "LAX_ZP", 3, this.modeZP, this.lax);
         op(0xB7, "LAX_ZPY", 4, this.modeZPY, this.lax);
