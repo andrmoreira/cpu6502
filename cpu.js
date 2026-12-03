@@ -177,6 +177,27 @@ export class CPU6502 {
     adc(addr) {
         // Adds the value + C to A, sets C, V, Z and N
         const val = this.mem.readb(addr);
+        if (this.D) {
+            // BCD mode
+            let lo = (this.A & 0x0F) + (val & 0x0F) + this.C;
+            let carryLo = 0;
+            if (lo > 9) { lo += 6; carryLo = 1; }
+            let hi = (this.A >> 4) + (val >> 4) + carryLo;
+            // Z from binary sum; N and V before high nibble adjustment
+            const bin = (this.A + val + this.C) & 0xFF;
+            const mid = ((hi << 4) | (lo & 0x0F)) & 0xFF;
+            this.Z = (bin === 0)?1:0;
+            this.N = (mid & 0x80)?1:0;
+            this.V = ((~(this.A ^ val) & (this.A ^ mid) & 0x80) !== 0)?1:0;
+            if (hi > 9) {
+                hi += 6;
+                this.C = 1;
+            } else {
+                this.C = 0;
+            }
+            this.A = ((hi << 4) | (lo & 0x0F)) & 0xFF;
+            return;
+        }
         const sum = this.A + val + this.C;
         this.C = (sum > 0xFF)?1:0;
         const res = sum & 0xFF;
@@ -309,6 +330,22 @@ export class CPU6502 {
     sbc(addr) {
         // subtracts the value + !C from A, set C, V, Z and N
         const val = this.mem.readb(addr);
+        if (this.D) {
+            // BCD mode
+            let lo = (this.A & 0x0F) - (val & 0x0F) - (1 - this.C);
+            let borrow = 0;
+            if (lo < 0) { lo -= 6; borrow = 1; }
+            let hi = (this.A >> 4) - (val >> 4) - borrow;
+            if (hi < 0) { hi -= 6; }
+            // C, V, Z and N from binary sub
+            const bin = this.A - val - (1 - this.C);
+            const tmp = bin & 0xFF;
+            this.C = (bin >= 0)?1:0;
+            this.V = ((this.A ^ val) & (this.A ^ tmp) & 0x80)?1:0;
+            this.updateZN(tmp);
+            this.A = ((hi << 4) | (lo & 0x0F)) & 0xFF;
+            return;
+        }
         const tmp = this.A - val - (1 - this.C);
         this.C = (tmp >= 0)?1:0;
         const result = tmp & 0xFF;
