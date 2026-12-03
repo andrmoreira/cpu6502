@@ -305,6 +305,11 @@ export class CPU6502 {
         this.A |= this.mem.readb(addr);
         this.updateZN(this.A);
     }
+    rla(addr) {
+        // rolls a memory location left 1, ANDs a with the result, sets N, Z and C
+        this.rol(addr);
+        this.and(addr);
+    }
     rol(addr) {
         // rolls a memory location left 1, rolls C in, set C, Z and N
         const val = this.mem.readb(addr);
@@ -975,6 +980,14 @@ export class CPU6502 {
         op(0x7C, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
         op(0xDC, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
         op(0xFC, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
+        // RLA
+        op(0x27, "RLA_ZP", 5, this.modeZP, this.rla);
+        op(0x37, "RLA_ZPX", 6, this.modeZPX, this.rla);
+        op(0x2F, "RLA_ABS", 6, this.modeABS, this.rla);
+        op(0x3F, "RLA_ABSX", 7, this.modeABSX, this.rla);
+        op(0x3B, "RLA_ABSY", 7, this.modeABSY, this.rla);
+        op(0x23, "RLA_INDX", 8, this.modeINDX, this.rla);
+        op(0x33, "RLA_INDY", 8, this.modeINDY, this.rla);
         // SAX (AXS, AAX)
         op(0x87, "SAX_ZP", 3, this.modeZP, this.sax);
         op(0x97, "SAX_ZPY", 4, this.modeZPY, this.sax);
