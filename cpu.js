@@ -333,6 +333,11 @@ export class CPU6502 {
         this.updateZN(result);
         this.mem.writeb(addr, result);
     }
+    rra(addr) {
+        // rolls a memory location right 1, adds the result + C to A, sets N, Z, C and V
+        this.ror(addr);
+        this.adc(addr);
+    }
     sax(addr) {
         // stores A ANDed with X to a memory location
         this.mem.writeb(addr, this.A & this.X);
@@ -1006,6 +1011,14 @@ export class CPU6502 {
         op(0x3B, "RLA_ABSY", 7, this.modeABSY, this.rla);
         op(0x23, "RLA_INDX", 8, this.modeINDX, this.rla);
         op(0x33, "RLA_INDY", 8, this.modeINDY, this.rla);
+        // RRA
+        op(0x67, "RRA_ZP", 5, this.modeZP, this.rra);
+        op(0x77, "RRA_ZPX", 6, this.modeZPX, this.rra);
+        op(0x6F, "RRA_ABS", 6, this.modeABS, this.rra);
+        op(0x7F, "RRA_ABSX", 7, this.modeABSX, this.rra);
+        op(0x7B, "RRA_ABSY", 7, this.modeABSY, this.rra);
+        op(0x63, "RRA_INDX", 8, this.modeINDX, this.rra);
+        op(0x73, "RRA_INDY", 8, this.modeINDY, this.rra);
         // SAX (AXS, AAX)
         op(0x87, "SAX_ZP", 3, this.modeZP, this.sax);
         op(0x97, "SAX_ZPY", 4, this.modeZPY, this.sax);
