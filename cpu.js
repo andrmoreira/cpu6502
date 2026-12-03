@@ -304,7 +304,7 @@ export class CPU6502 {
     }
     sax(addr) {
         // stores A ANDed with X to a memory location
-        this.writeb(addr, this.A & this.X);
+        this.mem.writeb(addr, this.A & this.X);
     }
     sbc(addr) {
         // subtracts the value + !C from A, set C, V, Z and N
@@ -694,18 +694,26 @@ export class CPU6502 {
                 cycles,
                 exec: () => {
                     this.extraCycles=0;
-                     // Exec with addressing mode
+                    // Exec with addressing mode
                     if (instFn) {
                         const addr = modeFn.call(this);
                         if (instFn === this.sta ||
                                 instFn === this.stx ||
-                                instFn === this.sty) {
+                                instFn === this.sty ||
+                                instFn === this.dcp ||
+                                instFn === this.slo ||
+                                instFn === this.inc ||
+                                instFn === this.dec ||
+                                instFn === this.asl ||
+                                instFn === this.lsr ||
+                                instFn === this.rol ||
+                                instFn === this.ror) {
                             this.extraCycles = 0;
                         }
                         instFn.call(this, addr);
                         return cycles + this.extraCycles;
                     } else {
-                         // Exec direct
+                        // Exec direct
                         modeFn.call(this);
                         return cycles + this.extraCycles;
                     }
