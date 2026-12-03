@@ -297,6 +297,10 @@ export class CPU6502 {
         this.updateZN(result);
         this.mem.writeb(addr, result);
     }
+    sax(addr) {
+        // stores A ANDed with X to a memory location
+        this.writeb(addr, this.A & this.X);
+    }
     sbc(addr) {
         // subtracts the value + !C from A, set C, V, Z and N
         const val = this.mem.readb(addr);
@@ -913,6 +917,11 @@ export class CPU6502 {
         op(0x7C, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
         op(0xDC, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
         op(0xFC, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
+        // SAX (AXS, AAX)
+        op(0x87, "SAX_ZP", 3, this.modeZP, this.sax);
+        op(0x97, "SAX_ZPY", 4, this.modeZPY, this.sax);
+        op(0x8F, "SAX_ABS", 4, this.modeABS, this.sax);
+        op(0x83, "SAX_INDX", 6, this.modeINDX, this.sax);
         // SLO (ASO)
         op(0x07, "SLO_ZP", 5, this.modeZP, this.slo);
         op(0x17, "SLO_ZPX", 6, this.modeZPX, this.slo);
