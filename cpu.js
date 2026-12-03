@@ -369,6 +369,11 @@ export class CPU6502 {
         this.asl(addr);
         this.ora(addr);
     }
+    sre(addr) {
+        // shifts a memory location right 1, XORs A with the result, sets N, Z and C
+        this.lsr(addr);
+        this.eor(addr);
+    }
     sta(addr) {
         // stores a to a memory location
         this.mem.writeb(addr, this.A);
@@ -1014,6 +1019,14 @@ export class CPU6502 {
         op(0x1B, "SLO_ABSY", 7, this.modeABSY, this.slo);
         op(0x03, "SLO_INDX", 8, this.modeINDX, this.slo);
         op(0x13, "SLO_INDY", 8, this.modeINDY, this.slo);
+        // SRE (LSE)
+        op(0x47, "SRE_ZP", 5, this.modeZP, this.sre);
+        op(0x57, "SRE_ZPX", 6, this.modeZPX, this.sre);
+        op(0x4F, "SRE_ABS", 6, this.modeABS, this.sre);
+        op(0x5F, "SRE_ABSX", 7, this.modeABSX, this.sre);
+        op(0x5B, "SRE_ABSY", 7, this.modeABSY, this.sre);
+        op(0x43, "SRE_INDX", 8, this.modeINDX, this.sre);
+        op(0x53, "SRE_INDY", 8, this.modeINDY, this.sre);
     }
 
 
