@@ -900,7 +900,14 @@ export class CPU6502 {
         op(0x7C, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
         op(0xDC, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
         op(0xFC, "NOP_ABSX", 4, this.modeABSX, this.OP_NOP);
+        // SLO (ASO)
         op(0x07, "SLO_ZP", 5, this.modeZP, this.slo);
+        op(0x17, "SLO_ZPX", 6, this.modeZPX, this.slo);
+        op(0x0F, "SLO_ABS", 6, this.modeABS, this.slo);
+        op(0x1F, "SLO_ABSX", 7, this.modeABSX, this.slo);
+        op(0x1B, "SLO_ABSY", 7, this.modeABSY, this.slo);
+        op(0x03, "SLO_INDX", 8, this.modeINDX, this.slo);
+        op(0x13, "SLO_INDY", 8, this.modeINDY, this.slo);
     }
 
 
