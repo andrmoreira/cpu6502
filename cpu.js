@@ -427,7 +427,14 @@ export class CPU6502 {
         // stores y to y memory location
         this.mem.writeb(addr, this.Y);
     }
-
+    tas(addr) {
+        // unstable, but this is the stable behavior
+        let ax= this.A & this.X;
+        this.SP = ax;
+        let h = (this.baseAddr >> 8) & 0xFF;
+        let tmp = ax & ((h + 1) & 0xFF);
+        this.mem.writeb(addr, tmp);
+    }
 
     // --- Instructions ---
 
@@ -796,6 +803,7 @@ export class CPU6502 {
                                 instFn === this.sha ||
                                 instFn === this.shx ||
                                 instFn === this.shy ||
+                                instFn === this.tas ||
                                 instFn === this.dcp ||
                                 instFn === this.slo ||
                                 instFn === this.inc ||
@@ -1091,6 +1099,8 @@ export class CPU6502 {
         op(0x5B, "SRE_ABSY", 7, this.modeABSY, this.sre);
         op(0x43, "SRE_INDX", 8, this.modeINDX, this.sre);
         op(0x53, "SRE_INDY", 8, this.modeINDY, this.sre);
+        // TAS (XAS, SHS)
+        op(0x9B, "TAS_ABSY", 5, this.modeABSY, this.tas);
     }
 
 
