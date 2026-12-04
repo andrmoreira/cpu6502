@@ -3,7 +3,7 @@ import {CPU6502} from './cpu.js';
 
 export class Test {
     constructor() {
-        this.memory = new Memory(null);
+        this.memory = new Memory();
         this.cpu = new CPU6502(this.memory);
     }
 
@@ -11,7 +11,6 @@ export class Test {
         const bytes = hexStr.trim() ? hexStr.trim().split(/\s+/).map(b => parseInt(b, 16)) : [];
 
         this.memory.ram.fill(0);
-        this.memory.prg.fill(0);
 
         this.memory.writeb(0xFFFC, 0x00);
         this.memory.writeb(0xFFFD, 0x80);
