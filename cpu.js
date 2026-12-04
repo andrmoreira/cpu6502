@@ -23,7 +23,8 @@ export class CPU6502 {
         this.extraCycles=0;
 
         this.error=null; // debug
-        
+        this.jammed=false;
+
         this.initTable();
         this.cpuInit();
     }
@@ -293,6 +294,10 @@ export class CPU6502 {
         // increments a memory location, and subtract it+!C from A, sets Z, N, V, C
         this.inc(addr);
         this.sbc(addr);
+    }
+    jam() {
+        // Freeze CPU until reset
+        this.jammed=true;
     }
     lax(addr) {
         // loads A and X with a value
@@ -1020,6 +1025,19 @@ export class CPU6502 {
         op(0xFB, "ISC_ABSY", 7, this.modeABSY, this.isc);
         op(0xE3, "ISC_INDX", 8, this.modeINDX, this.isc);
         op(0xF3, "ISC_INDY", 8, this.modeINDY, this.isc);
+        // JAM (KIL, HLT)
+        op(0x02, "JAM_IMP", 1, this.modeIMP, this.jam);
+        op(0x12, "JAM_IMP", 1, this.modeIMP, this.jam);
+        op(0x22, "JAM_IMP", 1, this.modeIMP, this.jam);
+        op(0x32, "JAM_IMP", 1, this.modeIMP, this.jam);
+        op(0x42, "JAM_IMP", 1, this.modeIMP, this.jam);
+        op(0x52, "JAM_IMP", 1, this.modeIMP, this.jam);
+        op(0x62, "JAM_IMP", 1, this.modeIMP, this.jam);
+        op(0x72, "JAM_IMP", 1, this.modeIMP, this.jam);
+        op(0x92, "JAM_IMP", 1, this.modeIMP, this.jam);
+        op(0xB2, "JAM_IMP", 1, this.modeIMP, this.jam);
+        op(0xD2, "JAM_IMP", 1, this.modeIMP, this.jam);
+        op(0xF2, "JAM_IMP", 1, this.modeIMP, this.jam);
         // LAX
         op(0xA7, "LAX_ZP", 3, this.modeZP, this.lax);
         op(0xB7, "LAX_ZPY", 4, this.modeZPY, this.lax);
@@ -1134,10 +1152,12 @@ export class CPU6502 {
         this.N=0;
         this.cycles=7;
         this.error=null;
+        this.jammed=false;
     }
 
     // Execute one instruction
     cpuStep() {
+        if (this.jammed) return;
         const op = this.mem.readb(this.PC++);
         const instruction = this.table[op];
         const cycles = instruction.exec();
