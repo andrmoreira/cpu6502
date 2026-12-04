@@ -392,6 +392,12 @@ export class CPU6502 {
         let tmp = this.A & this.X & ((h + 1) & 0xFF);
         this.mem.writeb(addr, tmp);
     }
+    shx(addr) {
+        // unstable, but this is the stable behavior
+        let h = (this.baseAddr >> 8) & 0xFF;
+        let tmp = this.X & ((h + 1) & 0xFF);
+        this.mem.writeb(addr, tmp);
+    }
     slo(addr) {
         // shifts a memory location left 1, ORs a with the result, sets N, Z and C
         this.asl(addr);
@@ -781,6 +787,7 @@ export class CPU6502 {
                                 instFn === this.stx ||
                                 instFn === this.sty ||
                                 instFn === this.sha ||
+                                instFn === this.shx ||
                                 instFn === this.dcp ||
                                 instFn === this.slo ||
                                 instFn === this.inc ||
@@ -1056,6 +1063,8 @@ export class CPU6502 {
         // SHA (AHX, AXA)
         op(0x9F, "SHA_ABSY", 5, this.modeABSY, this.sha);
         op(0x93, "SHA_INDY", 6, this.modeINDY, this.sha);
+        // SHX (A11, SXA, XAS)
+        op(0x9E, "SHX_ABSY", 5, this.modeABSY, this.shx);
         // SLO (ASO)
         op(0x07, "SLO_ZP", 5, this.modeZP, this.slo);
         op(0x17, "SLO_ZPX", 6, this.modeZPX, this.slo);
