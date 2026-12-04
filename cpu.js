@@ -1082,7 +1082,7 @@ export class CPU6502 {
         // SHX (A11, SXA, XAS)
         op(0x9E, "SHX_ABSY", 5, this.modeABSY, this.shx);
         // SHY (A11, SYA, SAY)
-        op(0x5C, "SHY_ABSX", 5, this.modeABSX, this.shy);
+        op(0x9C, "SHY_ABSX", 5, this.modeABSX, this.shy);
         // SLO (ASO)
         op(0x07, "SLO_ZP", 5, this.modeZP, this.slo);
         op(0x17, "SLO_ZPX", 6, this.modeZPX, this.slo);
