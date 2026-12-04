@@ -146,6 +146,7 @@ export class CPU6502 {
         const hi = this.mem.readb(this.PC+1);
         this.PC += 2;
         const base = (hi << 8) | lo;
+        this.baseAddr = base;
         const finalAddr = (base + this.X) & 0xFFFF;
         if ((base & 0xFF00) !== (finalAddr & 0xFF00)) {
             this.extraCycles=1;
@@ -396,6 +397,12 @@ export class CPU6502 {
         // unstable, but this is the stable behavior
         let h = (this.baseAddr >> 8) & 0xFF;
         let tmp = this.X & ((h + 1) & 0xFF);
+        this.mem.writeb(addr, tmp);
+    }
+    shy(addr) {
+        // unstable, but this is the stable behavior
+        let h = (this.baseAddr >> 8) & 0xFF;
+        let tmp = this.Y & ((h + 1) & 0xFF);
         this.mem.writeb(addr, tmp);
     }
     slo(addr) {
@@ -788,6 +795,7 @@ export class CPU6502 {
                                 instFn === this.sty ||
                                 instFn === this.sha ||
                                 instFn === this.shx ||
+                                instFn === this.shy ||
                                 instFn === this.dcp ||
                                 instFn === this.slo ||
                                 instFn === this.inc ||
@@ -1065,6 +1073,8 @@ export class CPU6502 {
         op(0x93, "SHA_INDY", 6, this.modeINDY, this.sha);
         // SHX (A11, SXA, XAS)
         op(0x9E, "SHX_ABSY", 5, this.modeABSY, this.shx);
+        // SHY (A11, SYA, SAY)
+        op(0x5C, "SHY_ABSX", 5, this.modeABSX, this.shy);
         // SLO (ASO)
         op(0x07, "SLO_ZP", 5, this.modeZP, this.slo);
         op(0x17, "SLO_ZPX", 6, this.modeZPX, this.slo);
