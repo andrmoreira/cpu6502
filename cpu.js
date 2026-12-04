@@ -1076,6 +1076,8 @@ export class CPU6502 {
         op(0x97, "SAX_ZPY", 4, this.modeZPY, this.sax);
         op(0x8F, "SAX_ABS", 4, this.modeABS, this.sax);
         op(0x83, "SAX_INDX", 6, this.modeINDX, this.sax);
+        // USBC (SBC)
+        op(0xEB, "SBC_IMM", 2, this.modeIMM, this.sbc);
         // SHA (AHX, AXA)
         op(0x9F, "SHA_ABSY", 5, this.modeABSY, this.sha);
         op(0x93, "SHA_INDY", 6, this.modeINDY, this.sha);
