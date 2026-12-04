@@ -126,6 +126,7 @@ export class CPU6502 {
         const lo = this.mem.readb(zp);
         const hi = this.mem.readb((zp + 1) & 0xFF);
         const base = (hi << 8) | lo;
+        this.baseAddr = base; 
         const finalAddr = (base + this.Y) & 0xFFFF;
         if ((base & 0xFF00) !== (finalAddr & 0xFF00)) {
             this.extraCycles=1;
@@ -157,6 +158,7 @@ export class CPU6502 {
         const hi = this.mem.readb(this.PC+1);
         this.PC += 2;
         const base = (hi << 8) | lo;
+        this.baseAddr = base;
         const finalAddr = (base + this.Y) & 0xFFFF;
         if ((base & 0xFF00) !== (finalAddr & 0xFF00)) {
             this.extraCycles=1;
@@ -383,6 +385,12 @@ export class CPU6502 {
         this.V = ((this.A ^ val) & (this.A ^ result) & 0x80)?1:0;
         this.A = result;
         this.updateZN(this.A);
+    }
+    sha(addr) {
+        // unstable, but this is the stable behavior
+        let h = (this.baseAddr >> 8) & 0xFF;
+        let tmp = this.A & this.X & ((h + 1) & 0xFF);
+        this.mem.writeb(addr, tmp);
     }
     slo(addr) {
         // shifts a memory location left 1, ORs a with the result, sets N, Z and C
@@ -772,6 +780,7 @@ export class CPU6502 {
                         if (instFn === this.sta ||
                                 instFn === this.stx ||
                                 instFn === this.sty ||
+                                instFn === this.sha ||
                                 instFn === this.dcp ||
                                 instFn === this.slo ||
                                 instFn === this.inc ||
@@ -1044,6 +1053,9 @@ export class CPU6502 {
         op(0x97, "SAX_ZPY", 4, this.modeZPY, this.sax);
         op(0x8F, "SAX_ABS", 4, this.modeABS, this.sax);
         op(0x83, "SAX_INDX", 6, this.modeINDX, this.sax);
+        // SHA (AHX, AXA)
+        op(0x9F, "SHA_ABSY", 5, this.modeABSY, this.sha);
+        op(0x93, "SHA_INDY", 6, this.modeINDY, this.sha);
         // SLO (ASO)
         op(0x07, "SLO_ZP", 5, this.modeZP, this.slo);
         op(0x17, "SLO_ZPX", 6, this.modeZPX, this.slo);
