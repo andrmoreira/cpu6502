@@ -392,6 +392,14 @@ export class CPU6502 {
         this.A = result;
         this.updateZN(this.A);
     }
+    sbx(addr) {
+        // Sets X to (A & X) - value without borrow, updates C, Z, and N
+        const val = this.mem.readb(addr);
+        const tmp = this.A & this.X;
+        this.C = (tmp >= val)?1:0;
+        this.X = (tmp - val) & 0xFF;
+        this.updateZN(this.X);
+    }
     sha(addr) {
         // unstable, but this is the stable behavior
         let h = (this.baseAddr >> 8) & 0xFF;
@@ -1096,6 +1104,8 @@ export class CPU6502 {
         op(0x83, "SAX_INDX", 6, this.modeINDX, this.sax);
         // USBC (SBC)
         op(0xEB, "SBC_IMM", 2, this.modeIMM, this.sbc);
+        // SBX (AXS, SAX)
+        op(0xCB, "SBX_IMM", 2, this.modeIMM, this.sbx);
         // SHA (AHX, AXA)
         op(0x9F, "SHA_ABSY", 5, this.modeABSY, this.sha);
         op(0x93, "SHA_INDY", 6, this.modeINDY, this.sha);
